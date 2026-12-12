@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanzas UK/CO" />
+  <title>Control Financiero UK &amp; Colombia</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --nav-h: 72px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: calc(var(--nav-h) + max(16px, env(safe-area-inset-bottom)) + 12px);
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .fx-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .fx-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .fx-box label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    .hero-balance {
+      font-size: 2.15rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 6px 0;
+      color: var(--ok);
+    }
+
+    .hero-balance.warn {
+      color: var(--warn);
+    }
+
+    .hero-balance.danger {
+      color: var(--danger);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .metric .k {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .metric .v {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border: none;
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dist-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-2);
+      margin: 10px 0 12px;
+    }
+
+    .dist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .list-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .debt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .debt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .debt-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.25s ease;
+    }
+
+    .abono-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn span.icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Guardado</div>
+
+  <div class="app">
+    <header>
+      <h1>Control Financiero UK &amp; Colombia</h1>
+      <p class="subtitle">Saldo en libras (£), distribución automática y deudas en COP / USD</p>
+
+      <div class="fx-bar">
+        <div class="fx-box">
+          <label for="trmInput">TRM USD → COP</label>
+          <input id="trmInput" type="number" inputmode="decimal" step="10" />
+        </div>
+        <div class="fx-box">
+          <label for="gbpCopInput">Tasa GBP → COP</label>
+          <input id="gbpCopInput" type="number" inputmode="decimal" step="10" />
+        </div>
+      </div>
+    </header>
+
+    <!-- VISTA 1: HOY / SALDO -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div class="subtitle">Disponible libre para gastar este mes</div>
+        <div id="freeBalance" class="hero-balance">£0.00</div>
+        <div id="weeklyBudgetText" class="subtitle">Estimado semanal: £0.00</div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="k">Ingresos totales mes</div>
+            <div id="totalIncomeVal" class="v">£0.00</div>
+          </div>
+          <div class="metric">
+            <div class="k">Fijos + deuda + gastos</div>
+            <div id="totalOutVal" class="v">£0.00</div>
+          </div>
+          <div class="metric">
+            <div class="k">Colchón emergencia UK</div>
+            <div id="cushionVal" class="v">£0.00</div>
+          </div>
+          <div class="metric">
+            <div class="k">Deuda total aprox.</div>
+            <div id="totalDebtGbpVal" class="v">£0.00</div>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <button class="btn btn-sm" onclick="addCushion(10)">+£10 colchón</button>
+          <button class="btn btn-sm" onclick="addCushion(25)">+£25 colchón</button>
+          <button class="btn btn-sm" onclick="addCushion(50)">+£50 colchón</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Distribución sugerida del mes</h2>
+        <div class="subtitle">Se recalcula al cambiar sueldo, comisiones o porcentajes</div>
+        <div class="dist-bar">
+          <div id="barFixed" style="background:#38bdf8;width:45%"></div>
+          <div id="barDebt" style="background:#ef4444;width:25%"></div>
+          <div id="barSave" style="background:#22c55e;width:15%"></div>
+          <div id="barInvest" style="background:#818cf8;width:15%"></div>
+        </div>
+        <div class="dist-item">
+          <span>Gastos fijos (Vivienda £675 + básicos)</span>
+          <strong id="allocFixed">£0.00</strong>
+        </div>
+        <div class="dist-item">
+          <span>Meta deudas (<span id="pctDebtLbl">25</span>%)</span>
+          <strong id="allocDebt">£0.00</strong>
+        </div>
+        <div class="dist-item">
+          <span>Meta ahorro / colchón (<span id="pctSaveLbl">15</span>%)</span>
+          <strong id="allocSave">£0.00</strong>
+        </div>
+        <div class="dist-item">
+          <span>Meta inversión (<span id="pctInvestLbl">15</span>%)</span>
+          <strong id="allocInvest">£0.00</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Gastos fijos mensuales (£)</h2>
+        <div class="row-2">
+          <div class="field">
+            <label for="housingInput">Vivienda (fijo)</label>
+            <input id="housingInput" type="number" inputmode="decimal" step="5" />
+          </div>
+          <div class="field">
+            <label for="basicFixedInput">Básicos UK (comida/transporte)</label>
+            <input id="basicFixedInput" type="number" inputmode="decimal" step="5" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="pctDebtInput">% Deudas</label>
+            <input id="pctDebtInput" type="number" inputmode="numeric" min="0" max="100" />
+          </div>
+          <div class="field">
+            <label for="pctSaveInput">% Ahorro</label>
+            <input id="pctSaveInput" type="number" inputmode="numeric" min="0" max="100" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pctInvestInput">% Inversión</label>
+          <input id="pctInvestInput" type="number" inputmode="numeric" min="0" max="100" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Respaldo de datos</h2>
+        <div class="row-2">
+          <button class="btn btn-sm" onclick="exportJson()">Exportar JSON</button>
+          <button class="btn btn-sm btn-danger" onclick="resetAll()">Reiniciar todo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: GASTOS VARIABLES -->
+    <section id="view-expenses" class="view">
+      <div class="card">
+        <h2>Registrar gasto en libras (£)</h2>
+        <div class="row-2">
+          <div class="field">
+            <label for="expAmount">Monto (£)</label>
+            <input id="expAmount" type="number" inputmode="decimal" step="0.01" placeholder="18.50" />
+          </div>
+          <div class="field">
+            <label for="expCat">Categoría</label>
+            <select id="expCat">
+              <option value="Comida / Supermercado">Comida / Supermercado</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Ocio / Salidas">Ocio / Salidas</option>
+              <option value="Salud / Cuidado">Salud / Cuidado</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="expNote">Nota (opcional)</label>
+          <input id="expNote" type="text" placeholder="Ej. Tesco, Oyster, café..." />
+        </div>
+        <button class="btn btn-primary" onclick="addExpense()">Guardar gasto</button>
+      </div>
+
+      <div class="card">
+        <h2>Gastos registrados (<span id="expensesTotalLabel">£0.00</span>)</h2>
+        <div id="expensesList"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: INGRESOS Y COMISIONES -->
+    <section id="view-income" class="view">
+      <div class="card">
+        <h2>Sueldo base mensual (£)</h2>
+        <div class="field">
+          <label for="baseSalaryInput">Ingreso base en libras (£)</label>
+          <input id="baseSalaryInput" type="number" inputmode="decimal" step="10" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Agregar comisión o ingreso extra (£)</h2>
+        <div class="row-2">
+          <div class="field">
+            <label for="commAmount">Monto extra (£)</label>
+            <input id="commAmount" type="number" inputmode="decimal" step="0.01" placeholder="120.00" />
+          </div>
+          <div class="field">
+            <label for="commLabel">Concepto</label>
+            <input id="commLabel" type="text" placeholder="Comisión ventas, extra..." />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addCommission()">Sumar comisión al mes</button>
+      </div>
+
+      <div class="card">
+        <h2>Comisiones del mes (<span id="commTotalLabel">£0.00</span>)</h2>
+        <div id="commList"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: DEUDAS COLOMBIA -->
+    <section id="view-debts" class="view">
+      <div class="card">
+        <h2>Resumen de deudas en Colombia</h2>
+        <div id="debtSummaryCop" class="hero-balance warn" style="font-size:1.55rem">$0 COP</div>
+        <div id="debtSummaryGbp" class="subtitle">Equivalente aprox.: £0.00</div>
+      </div>
+
+      <div id="debtsContainer"></div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-target="view-home" onclick="switchTab('view-home', this)">
+      <span class="icon">💷</span>
+      <span>Hoy / Saldo</span>
+    </button>
+    <button class="nav-btn" data-target="view-expenses" onclick="switchTab('view-expenses', this)">
+      <span class="icon">🧾</span>
+      <span>Gastos</span>
+    </button>
+    <button class="nav-btn" data-target="view-income" onclick="switchTab('view-income', this)">
+      <span class="icon">➕</span>
+      <span>Ingresos</span>
+    </button>
+    <button class="nav-btn" data-target="view-debts" onclick="switchTab('view-debts', this)">
+      <span class="icon">💳</span>
+      <span>Deudas</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'finanzas_uk_co_v3_state';
+
+    const DEFAULT_STATE = {
+      trm: 3530,
+      gbpToCop: 5400,
+      baseSalary: 1300,
+      housingFixed: 675,
+      basicFixed: 450,
+      cushionGbp: 0,
+      pctDebt: 25,
+      pctSave: 15,
+      pctInvest: 15,
+      commissions: [],
+      expenses: [],
+      debts: [
+        { id: 'nu', name: 'Nu 8068', cop: 10126545, usd: 0, paidCop: 0, tag: 'COP · Mín. ref ~$294.562' },
+        { id: 'rappi', name: 'RappiCard', cop: 9221638, usd: 0, paidCop: 0, tag: 'COP · Mín. $2.139.634' },
+        { id: 'amex', name: 'Amex 4908', cop: 407400, usd: 1265, paidCop: 0, tag: 'USD 1.265 + COP 407.400' },
+        { id: 'visa', name: 'Visa 8408', cop: 1071049, usd: 0, paidCop: 0, tag: 'COP · Sin cupo' },
+        { id: 'mc', name: 'Mastercard 2846', cop: 0, usd: 86, paidCop: 0, tag: 'USD 86' },
+        { id: 'papa', name: 'Préstamo Papá', cop: 13000000, usd: 0, paidCop: 0, tag: 'COP · Acuerdo directo' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          commissions: Array.isArray(parsed.commissions) ? parsed.commissions : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          debts: Array.isArray(parsed.debts) && parsed.debts.length ? parsed.debts : structuredClone(DEFAULT_STATE.debts)
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function showToast(msg = 'Guardado') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+    }
+
+    function fmtGbp(n) {
+      const sign = n < 0 ? '-' : '';
+      return sign + '£' + Math.abs(Number(n || 0)).toFixed(2);
+    }
+
+    function fmtCop(n) {
+      return '$' + Math.round(Number(n || 0)).toLocaleString('es-CO') + ' COP';
+    }
+
+    function debtRemainingCop(d) {
+      const totalInitial = Number(d.cop || 0) + (Number(d.usd || 0) * Number(state.trm || 3530));
+      return Math.max(0, totalInitial - Number(d.paidCop || 0));
+    }
+
+    function debtInitialCop(d) {
+      return Math.max(1, Number(d.cop || 0) + (Number(d.usd || 0) * Number(state.trm || 3530)));
+    }
+
+    function switchTab(targetId, btnEl) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function bindInputsOnce() {
+      const map = [
+        ['trmInput', 'trm', true],
+        ['gbpCopInput', 'gbpToCop', true],
+        ['baseSalaryInput', 'baseSalary', true],
+        ['housingInput', 'housingFixed', true],
+        ['basicFixedInput', 'basicFixed', true],
+        ['pctDebtInput', 'pctDebt', true],
+        ['pctSaveInput', 'pctSave', true],
+        ['pctInvestInput', 'pctInvest', true]
+      ];
+      map.forEach(([id, key, isNum]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('change', () => {
+          const val = isNum ? parseFloat(el.value) : el.value;
+          state[key] = Number.isNaN(val) ? 0 : val;
+          saveState();
+          showToast('Actualizado');
+        });
+      });
+    }
+
+    function addCushion(amount) {
+      state.cushionGbp = Number(state.cushionGbp || 0) + amount;
+      saveState();
+      showToast(`+${fmtGbp(amount)} al colchón`);
+    }
+
+    function addCommission() {
+      const amtEl = document.getElementById('commAmount');
+      const lblEl = document.getElementById('commLabel');
+      const amount = parseFloat(amtEl.value);
+      if (Number.isNaN(amount) || amount <= 0) return;
+      state.commissions.unshift({
+        id: Date.now().toString(),
+        amount,
+        label: (lblEl.value || 'Comisión / extra').trim(),
+        date: new Date().toLocaleDateString('es-GB')
+      });
+      amtEl.value = '';
+      lblEl.value = '';
+      saveState();
+      showToast('Comisión sumada');
+    }
+
+    function deleteCommission(id) {
+      state.commissions = state.commissions.filter(c => c.id !== id);
+      saveState();
+    }
+
+    function addExpense() {
+      const amtEl = document.getElementById('expAmount');
+      const catEl = document.getElementById('expCat');
+      const noteEl = document.getElementById('expNote');
+      const amount = parseFloat(amtEl.value);
+      if (Number.isNaN(amount) || amount <= 0) return;
+      state.expenses.unshift({
+        id: Date.now().toString(),
+        amount,
+        category: catEl.value,
+        note: (noteEl.value || '').trim(),
+        date: new Date().toLocaleDateString('es-GB')
+      });
+      amtEl.value = '';
+      noteEl.value = '';
+      saveState();
+      showToast('Gasto guardado');
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+    }
+
+    function applyAbono(debtId) {
+      const input = document.getElementById(`abono-val-${debtId}`);
+      const currSel = document.getElementById(`abono-curr-${debtId}`);
+      const rawAmt = parseFloat(input.value);
+      if (Number.isNaN(rawAmt) || rawAmt <= 0) return;
+
+      const curr = currSel.value;
+      let copAbono = rawAmt;
+      if (curr === 'GBP') copAbono = rawAmt * Number(state.gbpToCop || 5400);
+      if (curr === 'USD') copAbono = rawAmt * Number(state.trm || 3530);
+
+      const d = state.debts.find(item => item.id === debtId);
+      if (!d) return;
+      d.paidCop = Number(d.paidCop || 0) + copAbono;
+      input.value = '';
+      saveState();
+      showToast(`Abono registrado en ${d.name}`);
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'finanzas_uk_colombia_respaldo.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      if (!confirm('¿Reiniciar todos los datos guardados?')) return;
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      showToast('Datos reiniciados');
+    }
+
+    function render() {
+      document.getElementById('trmInput').value = state.trm;
+      document.getElementById('gbpCopInput').value = state.gbpToCop;
+      document.getElementById('baseSalaryInput').value = state.baseSalary;
+      document.getElementById('housingInput').value = state.housingFixed;
+      document.getElementById('basicFixedInput').value = state.basicFixed;
+      document.getElementById('pctDebtInput').value = state.pctDebt;
+      document.getElementById('pctSaveInput').value = state.pctSave;
+      document.getElementById('pctInvestInput').value = state.pctInvest;
+
+      const commTotal = state.commissions.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const expTotal = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalIncome = Number(state.baseSalary || 0) + commTotal;
+      const fixedTotal = Number(state.housingFixed || 0) + Number(state.basicFixed || 0);
+
+      const allocDebt = totalIncome * (Number(state.pctDebt || 0) / 100);
+      const allocSave = totalIncome * (Number(state.pctSave || 0) / 100);
+      const allocInvest = totalIncome * (Number(state.pctInvest || 0) / 100);
+
+      const totalOut = fixedTotal + allocDebt + allocSave + allocInvest + expTotal;
+      const freeBalance = totalIncome - totalOut;
+
+      const freeEl = document.getElementById('freeBalance');
+      freeEl.textContent = fmtGbp(freeBalance);
+      freeEl.className = 'hero-balance' + (freeBalance < 0 ? ' danger' : freeBalance < 100 ? ' warn' : '');
+
+      document.getElementById('weeklyBudgetText').textContent = `Estimado semanal (÷4): ${fmtGbp(freeBalance / 4)}`;
+      document.getElementById('totalIncomeVal').textContent = fmtGbp(totalIncome);
+      document.getElementById('totalOutVal').textContent = fmtGbp(totalOut);
+      document.getElementById('cushionVal').textContent = fmtGbp(state.cushionGbp);
+
+      const totalDebtCop = state.debts.reduce((s, d) => s + debtRemainingCop(d), 0);
+      const totalDebtGbp = totalDebtCop / Number(state.gbpToCop || 5400);
+      document.getElementById('totalDebtGbpVal').textContent = fmtGbp(totalDebtGbp);
+
+      document.getElementById('pctDebtLbl').textContent = state.pctDebt;
+      document.getElementById('pctSaveLbl').textContent = state.pctSave;
+      document.getElementById('pctInvestLbl').textContent = state.pctInvest;
+      document.getElementById('allocFixed').textContent = fmtGbp(fixedTotal);
+      document.getElementById('allocDebt').textContent = fmtGbp(allocDebt);
+      document.getElementById('allocSave').textContent = fmtGbp(allocSave);
+      document.getElementById('allocInvest').textContent = fmtGbp(allocInvest);
+
+      const fixedShare = totalIncome > 0 ? Math.min(100, (fixedTotal / totalIncome) * 100) : 0;
+      document.getElementById('barFixed').style.width = fixedShare + '%';
+      document.getElementById('barDebt').style.width = Math.max(0, Number(state.pctDebt || 0)) + '%';
+      document.getElementById('barSave').style.width = Math.max(0, Number(state.pctSave || 0)) + '%';
+      document.getElementById('barInvest').style.width = Math.max(0, Number(state.pctInvest || 0)) + '%';
+
+      document.getElementById('expensesTotalLabel').textContent = fmtGbp(expTotal);
+      const expList = document.getElementById('expensesList');
+      expList.innerHTML = state.expenses.length
+        ? state.expenses.map(e => `
+            <div class="list-item">
+              <div>
+                <div><strong>${e.category}</strong> · ${fmtGbp(e.amount)}</div>
+                <div class="list-meta">${e.note ? e.note + ' · ' : ''}${e.date}</div>
+              </div>
+              <button class="btn btn-sm btn-danger" onclick="deleteExpense('${e.id}')">Borrar</button>
+            </div>
+          `).join('')
+        : '<div class="subtitle">Aún no registras gastos variables este mes.</div>';
+
+      document.getElementById('commTotalLabel').textContent = fmtGbp(commTotal);
+      const commList = document.getElementById('commList');
+      commList.innerHTML = state.commissions.length
+        ? state.commissions.map(c => `
+            <div class="list-item">
+              <div>
+                <div><strong>${c.label}</strong> · +${fmtGbp(c.amount)}</div>
+                <div class="list-meta">${c.date}</div>
+              </div>
+              <button class="btn btn-sm btn-danger" onclick="deleteCommission('${c.id}')">Borrar</button>
+            </div>
+          `).join('')
+        : '<div class="subtitle">Sin comisiones extra registradas este mes.</div>';
+
+      document.getElementById('debtSummaryCop').textContent = fmtCop(totalDebtCop);
+      document.getElementById('debtSummaryGbp').textContent = `Equivalente aprox.: ${fmtGbp(totalDebtGbp)}`;
+
+      const debtsContainer = document.getElementById('debtsContainer');
+      debtsContainer.innerHTML = state.debts.map(d => {
+        const rem = debtRemainingCop(d);
+        const init = debtInitialCop(d);
+        const pct = Math.min(100, Math.max(0, ((init - rem) / init) * 100));
+        return `
+          <div class="debt-card">
+            <div class="debt-top">
+              <div>
+                <div class="debt-name">${d.name}</div>
+                <div class="list-meta">${d.tag}</div>
+              </div>
+              <span class="badge">${pct.toFixed(0)}% pagado</span>
+            </div>
+            <div style="margin-top:8px;font-weight:700;font-size:1.12rem">${fmtCop(rem)}</div>
+            <div class="list-meta">Abonado acumulado: ${fmtCop(d.paidCop || 0)}</div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="abono-row">
+              <input id="abono-val-${d.id}" type="number" inputmode="decimal" step="any" placeholder="Monto abono" />
+              <select id="abono-curr-${d.id}" style="width:auto;min-width:82px">
+                <option value="GBP">£</option>
+                <option value="COP">COP</option>
+                <option value="USD">USD</option>
+              </select>
+              <button class="btn btn-sm" onclick="applyAbono('${d.id}')">Abonar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    bindInputsOnce();
+    render();
+  </script>
+</body>
+</html>
